@@ -2,7 +2,7 @@
 # Dev Stack Variable Values
 # ============================================================
 
-aws_region = "us-east-1"
+aws_region = "us-east-2"
 
 # CIDR block allowed to reach the Application Load Balancer on port 80.
 # Set this to your own public IP as a /32 so only you can access the ALB.

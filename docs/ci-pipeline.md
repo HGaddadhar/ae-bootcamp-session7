@@ -40,9 +40,10 @@ Terraform changes from progressing.
 Installs the requested Terraform version and creates a plan for
 `infra/stacks/dev`.
 
-For pull requests, it runs `terraform init -backend=false` and supplies mock
-network values. This validates the configuration without contacting the S3
-backend or requiring AWS credentials.
+For pull requests, it runs `terraform init -backend=false`, disables module
+networking with mock VPC and subnet inputs, and plans with refresh disabled.
+This validates the configuration without contacting AWS or requiring AWS
+credentials. The normal stack default still creates networking for deployment.
 
 For an apply-enabled run, it uses the supplied AWS role through GitHub OIDC,
 initializes the S3 backend in `us-east-2`, and creates a plan using remote

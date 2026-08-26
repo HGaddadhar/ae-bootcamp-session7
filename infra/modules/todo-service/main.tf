@@ -30,6 +30,7 @@ data "aws_iam_policy_document" "ecs_task_assume_role" {
 }
 
 data "aws_availability_zones" "available" {
+  count = var.create_networking ? 1 : 0
   state = "available"
 }
 
@@ -57,7 +58,7 @@ resource "aws_subnet" "public" {
   count                   = var.create_networking ? var.subnet_count : 0
   vpc_id                  = aws_vpc.todo_service[0].id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index)
-  availability_zone       = data.aws_availability_zones.available.names[count.index]
+  availability_zone       = data.aws_availability_zones.available[0].names[count.index]
   map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
@@ -69,7 +70,7 @@ resource "aws_subnet" "private" {
   count             = var.create_networking ? var.subnet_count : 0
   vpc_id            = aws_vpc.todo_service[0].id
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, var.subnet_count + count.index)
-  availability_zone = data.aws_availability_zones.available.names[count.index]
+  availability_zone = data.aws_availability_zones.available[0].names[count.index]
 
   tags = merge(local.common_tags, {
     Name = "${local.service_name}-private-${count.index + 1}-${local.name_suffix}"

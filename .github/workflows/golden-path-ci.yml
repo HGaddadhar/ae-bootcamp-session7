@@ -134,11 +134,12 @@ jobs:
           else
             terraform init -backend=false
             printf '%s\n' \
+              'create_networking = false' \
               'vpc_id = "vpc-mock"' \
               'private_subnet_ids = ["subnet-mock"]' \
               'public_subnet_ids = ["subnet-mock"]' \
               > ci-plan.auto.tfvars
-            terraform plan -out=tfplan
+            terraform plan -refresh=false -out=tfplan
           fi
 
       - name: Terraform plan summary

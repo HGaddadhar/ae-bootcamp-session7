@@ -132,6 +132,9 @@ jobs:
             terraform init -reconfigure -backend-config="key=todo-service/${{ github.repository_owner }}/dev/terraform.tfstate"
             terraform plan -var='use_mock_credentials=false' -out=tfplan
           else
+            # Override the configured S3 backend with a local one so offline
+            # plans don't require AWS backend credentials or reachability.
+            printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
             terraform init -backend=false
             printf '%s\n' \
               'create_networking = false' \

@@ -130,7 +130,7 @@ jobs:
           set -euo pipefail
           if [[ "${{ inputs.run_terraform_apply }}" == "true" ]]; then
             terraform init -reconfigure -backend-config="key=todo-service/${{ github.repository_owner }}/dev/terraform.tfstate"
-            terraform plan -out=tfplan
+            terraform plan -var='use_mock_credentials=false' -out=tfplan
           else
             terraform init -backend=false
             printf '%s\n' \

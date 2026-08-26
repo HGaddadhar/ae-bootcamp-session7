@@ -135,7 +135,7 @@ jobs:
             # Override the configured S3 backend with a local one so offline
             # plans don't require AWS backend credentials or reachability.
             printf 'terraform {\n  backend "local" {}\n}\n' > backend_override.tf
-            terraform init -backend=false
+            terraform init
             printf '%s\n' \
               'create_networking = false' \
               'vpc_id = "vpc-mock"' \

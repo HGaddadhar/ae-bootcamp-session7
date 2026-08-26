@@ -63,7 +63,10 @@ module "todo_service" {
   # Networking — the module creates its own VPC, subnets, and NAT gateway.
   # Set create_networking = false and supply vpc_id / subnet IDs if you want
   # to reuse an existing VPC.
-  create_networking = true
+  create_networking  = var.create_networking
+  vpc_id             = var.vpc_id
+  private_subnet_ids = var.private_subnet_ids
+  public_subnet_ids  = var.public_subnet_ids
 
   # CIDR that is allowed to reach the ALB on port 80.
   # For the lab, use the CIDR your instructor provides (never use 0.0.0.0/0).
@@ -93,6 +96,31 @@ variable "aws_region" {
 variable "alb_ingress_cidr" {
   description = "CIDR block allowed to reach the Application Load Balancer on port 80. Ask your instructor for the correct value."
   type        = string
+}
+
+variable "create_networking" {
+  description = "Whether the module creates networking resources"
+  type        = bool
+  default     = true
+}
+
+variable "vpc_id" {
+  description = "Existing VPC ID used when networking creation is disabled"
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "private_subnet_ids" {
+  description = "Existing private subnet IDs used when networking creation is disabled"
+  type        = list(string)
+  default     = []
+}
+
+variable "public_subnet_ids" {
+  description = "Existing public subnet IDs used when networking creation is disabled"
+  type        = list(string)
+  default     = []
 }
 
 variable "backend_image" {

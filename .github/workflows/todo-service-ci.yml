@@ -1,0 +1,15 @@
+name: Todo Service CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  golden-path:
+    uses: ./.github/workflows/golden-path-ci.yml

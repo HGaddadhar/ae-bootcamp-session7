@@ -14,12 +14,11 @@ terraform {
 
   # Remote state is configured by CI with -backend-config so local validation
   # can continue to use -backend=false.
-  #
-  # backend "s3" {
-  #   bucket  = "pe-labs-terraform-state"
-  #   region  = "us-east-2"
-  #   encrypt = true
-  # }
+  backend "s3" {
+    bucket  = "pe-labs-terraform-state"
+    region  = "us-east-2"
+    encrypt = true
+  }
 }
 
 provider "aws" {

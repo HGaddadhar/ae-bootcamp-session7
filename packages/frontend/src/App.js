@@ -107,9 +107,11 @@ function makeStyles(C) {
       display: "flex",
       gap: "0.5rem",
       marginBottom: "1.5rem",
+      flexWrap: "wrap",
     },
     input: {
       flex: 1,
+      minWidth: "150px",
       padding: "0.75rem 1rem",
       border: `2px solid ${C.border}`,
       borderRadius: "10px",
@@ -119,6 +121,18 @@ function makeStyles(C) {
       fontFamily: "inherit",
       color: C.text,
       background: C.inputBg,
+    },
+    select: {
+      padding: "0.75rem 1rem",
+      border: `2px solid ${C.border}`,
+      borderRadius: "10px",
+      fontSize: "0.9375rem",
+      outline: "none",
+      transition: "border-color 0.15s, box-shadow 0.15s",
+      fontFamily: "inherit",
+      color: C.text,
+      background: C.inputBg,
+      cursor: "pointer",
     },
     addBtn: {
       padding: "0.75rem 1.25rem",
@@ -206,6 +220,31 @@ function makeStyles(C) {
       fontFamily: "inherit",
       flexShrink: 0,
     },
+    priorityBadge: (priority) => {
+      const colors = {
+        low: { bg: "#e0e7ff", text: "#4f46e5", border: "#c7d2fe" },
+        medium: { bg: "#fef3c7", text: "#b45309", border: "#fde68a" },
+        high: { bg: "#fee2e2", text: "#dc2626", border: "#fecaca" },
+        null: { bg: C.border, text: C.textMuted, border: C.border },
+      };
+      const c = colors[priority] || colors.null;
+      return {
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "0.25rem 0.5rem",
+        fontSize: "0.7rem",
+        fontWeight: 600,
+        borderRadius: "6px",
+        background: c.bg,
+        color: c.text,
+        border: `1px solid ${c.border}`,
+        cursor: "pointer",
+        transition: "opacity 0.15s",
+        whiteSpace: "nowrap",
+        textTransform: "capitalize",
+      };
+    },
     empty: {
       textAlign: "center",
       padding: "2.5rem 1rem",
@@ -236,10 +275,12 @@ function makeStyles(C) {
 export default function App() {
   const [todos, setTodos] = useState([]);
   const [input, setInput] = useState("");
+  const [selectedPriority, setSelectedPriority] = useState(null);
   const [inputFocused, setInputFocused] = useState(false);
   const [dark, setDark] = useState(false);
   const [confetti, setConfetti] = useState([]);
   const [greetingKey, setGreetingKey] = useState(0);
+  const [editingPriority, setEditingPriority] = useState(null); // Track which todo is being edited
   const prevAllDone = useRef(false);
 
   const C = dark ? PALETTE.dark : PALETTE.light;
@@ -296,12 +337,13 @@ export default function App() {
     fetch(API_BASE, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: input }),
+      body: JSON.stringify({ title: input, priority: selectedPriority }),
     })
       .then((r) => r.json())
       .then((todo) => {
         setTodos((prev) => [...prev, todo]);
         setInput("");
+        setSelectedPriority(null);
       });
   }
 
@@ -315,6 +357,20 @@ export default function App() {
       .then((updated) =>
         setTodos((prev) => prev.map((t) => (t.id === id ? updated : t))),
       );
+  }
+
+  function updatePriority(id, newPriority) {
+    fetch(`${API_BASE}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ priority: newPriority }),
+    })
+      .then((r) => r.json())
+      .then((updated) => {
+        setTodos((prev) => prev.map((t) => (t.id === id ? updated : t)));
+        setEditingPriority(null);
+      })
+      .catch(() => setEditingPriority(null));
   }
 
   function deleteTodo(id) {
@@ -401,6 +457,20 @@ export default function App() {
               }}
               aria-label="New todo title"
             />
+            <select
+              value={selectedPriority || ""}
+              onChange={(e) => setSelectedPriority(e.target.value || null)}
+              style={{
+                ...styles.select,
+                borderColor: C.border,
+              }}
+              aria-label="Priority level"
+            >
+              <option value="">Priority</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
             <button
               type="submit"
               style={styles.addBtn}
@@ -445,6 +515,44 @@ export default function App() {
                   <span style={styles.todoText(todo.completed)}>
                     {todo.title}
                   </span>
+                  {editingPriority === todo.id ? (
+                    <select
+                      value={todo.priority || ""}
+                      onChange={(e) => {
+                        updatePriority(todo.id, e.target.value || null);
+                      }}
+                      autoFocus
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        ...styles.select,
+                        borderColor: C.teal,
+                        fontSize: "0.8rem",
+                        padding: "0.25rem 0.5rem",
+                        flex: "0 0 auto",
+                      }}
+                      aria-label={`Edit priority for "${todo.title}"`}
+                    >
+                      <option value="">None</option>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                    </select>
+                  ) : (
+                    <button
+                      onClick={() => setEditingPriority(todo.id)}
+                      style={{
+                        ...styles.priorityBadge(todo.priority),
+                        flexShrink: 0,
+                      }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.opacity = "0.7")
+                      }
+                      onMouseOut={(e) => (e.currentTarget.style.opacity = "1")}
+                      aria-label={`Edit priority for "${todo.title}": ${todo.priority || "none"}`}
+                    >
+                      {todo.priority || "no priority"}
+                    </button>
+                  )}
                   <button
                     onClick={() => deleteTodo(todo.id)}
                     style={styles.deleteBtn}

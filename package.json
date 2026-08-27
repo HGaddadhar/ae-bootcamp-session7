@@ -9,6 +9,7 @@
   "scripts": {
     "start": "npm run start --workspace=packages/backend",
     "test": "npm run test --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "policy-check": "node scripts/deployment-policy-check.js"
   }
 }
